@@ -95,6 +95,11 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
  .sheet{margin:0;zoom:1;break-after:page}.sheet:last-child{break-after:auto}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.login{max-width:380px;margin:0 auto 16px;text-align:center}.login h2{margin:0}
+.login input{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.login button{width:100%;background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}#pwErr{color:#b00020;margin-top:8px}
+.adminBar b{margin-right:auto;font-size:1.1rem}
+@media print{#adminView,#noData{display:none!important}}
 </style>
 </head>
 <body>
@@ -104,7 +109,15 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 <span class="pill">🔒 ประมวลผลในเครื่องของคุณ ไม่อัปโหลดเอกสาร</span>
 </div></header>
 <main>
-<nav class="nav"><button type="button" id="navData" class="on">📊 ข้อมูลห้องสอบ</button><button type="button" id="navCover">📝 ใบปะหน้าข้อสอบ</button></nav>
+<nav class="nav"><button type="button" id="navCover" class="on">📝 ใบปะหน้าข้อสอบ</button><button type="button" id="navAdmin">⚙️ จัดการระบบ</button></nav>
+<div id="adminView" hidden>
+<form class="card login" id="loginBox">
+  <h2>🔐 จัดการระบบ</h2><p>ใส่รหัสเพื่อจัดการข้อมูลห้องสอบ</p>
+  <input type="password" id="pw" aria-label="รหัสผ่าน" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+  <button type="submit">เข้าสู่ระบบ</button><div id="pwErr" role="alert"></div>
+</form>
+<div id="adminBody" hidden>
+<div class="bar adminBar"><b>ข้อมูลห้องสอบ</b><button type="button" id="clearData">🗑 ล้างข้อมูล</button><button type="button" id="logout">ออกจากระบบ</button></div>
 <div class="card">
   <label id="drop" tabindex="0"><span class="ic">📄</span><span><b>ลากไฟล์ Word มาวาง หรือคลิกเพื่อเลือก</b>
     <small>รองรับ .docx เลือกได้หลายไฟล์ → ตรวจสอบข้อมูล → ดาวน์โหลด Excel</small></span>
@@ -124,7 +137,10 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
   <div class="wrap"><table id="grid"></table></div>
 </div>
 </div>
-<div id="coverView" hidden>
+</div>
+</div>
+<div id="coverView">
+<div class="card" id="noData">ยังไม่มีข้อมูลห้องสอบในเครื่องนี้ ไปที่เมนู <b>จัดการระบบ</b> เพื่ออัปโหลดไฟล์ Word</div>
 <div class="card" id="coverForm">
   <div class="form">
     <label class="full">เลือกจากตารางสอบใน Word (กรอกข้อมูลให้อัตโนมัติ)<select id="fSched"></select></label>
@@ -149,7 +165,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
   <div id="sheets"></div>
 </div>
 </div>
-<footer>หากแก้ไขในตาราง ให้ดาวน์โหลด Excel ก่อนปิดหน้านี้</footer>
+<footer>ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -283,7 +299,7 @@ function table(){
     if(notes.some(n=>n.startsWith(`ม.${current} ห้องสอบ ${no}:`)))tr.className='flag';
     rec.row.forEach((v,i)=>{
       const td=tr.insertCell();td.textContent=v;td.contentEditable='true';
-      td.oninput=()=>{const t=clean(td.textContent);rec.row[i]=i===1?t:num(t);if(i===11){rec.giver=t;rec.inherited=false}};
+      td.oninput=()=>{const t=clean(td.textContent);rec.row[i]=i===1?t:num(t);if(i===11){rec.giver=t;rec.inherited=false}saveData()};
     });
   }
 }
@@ -311,7 +327,7 @@ async function handle(files){
     }catch(e){console.error(e);$('err').textContent+=`อ่านไฟล์ ${f.name} ไม่ได้ (รองรับเฉพาะ .docx) `}
   }
   $('status').textContent=done.length?'✓ อ่านแล้ว: '+done.join(', '):'';
-  applyFill();checkGaps();render();setupCoverForm();if(!Object.keys(data).length)showView(false);
+  applyFill();checkGaps();render();setupCoverForm();saveData();showView(true);
 }
 function applyFill(){
   for(const m of Object.values(data))for(const r of m.values())
@@ -339,7 +355,7 @@ const drop=$('drop');
 ['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>handle([...e.dataTransfer.files]));
-$('fill').onchange=()=>{applyFill();render()};
+$('fill').onchange=()=>{applyFill();render();saveData()};
 $('q').oninput=table;
 $('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('dl').onclick=async()=>{
@@ -489,15 +505,54 @@ function makeCovers(){
   $('coverResult').dataset.name=`ใบปะหน้า ม.${level} ${f.code} ${f.exam} ${f.term}-${f.year}`;
   $('coverResult').scrollIntoView({behavior:'smooth'});
 }
-function showView(cover){
-  if(cover&&!Object.keys(data).length){$('err').textContent='กรุณาเลือกไฟล์ Word ก่อนสร้างใบปะหน้า';return}
-  $('err').textContent='';
-  $('dataView').hidden=cover;$('coverView').hidden=!cover;
-  $('navData').classList.toggle('on',!cover);$('navCover').classList.toggle('on',cover);
+const PASS_HASH="50c0e403c79dfc1c80156ad71f56f097e2583719bfb52fec801b76b3387a536e";
+let unlocked=false;
+try{unlocked=sessionStorage.getItem('admin')==='1'}catch{}
+async function sha256(t){
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+function showView(admin){
+  $('adminView').hidden=!admin;$('coverView').hidden=admin;
+  $('loginBox').hidden=unlocked;$('adminBody').hidden=!unlocked;
+  $('navAdmin').classList.toggle('on',admin);$('navCover').classList.toggle('on',!admin);
+  const has=Object.keys(data).length>0;
+  $('noData').hidden=has;$('coverForm').hidden=!has;
+  if(!has)stale();
+}
+function setUnlocked(v){
+  unlocked=v;
+  try{v?sessionStorage.setItem('admin','1'):sessionStorage.removeItem('admin')}catch{}
+  showView(true);
+}
+// จำข้อมูลห้องสอบไว้ในเบราว์เซอร์เครื่องนี้
+function saveData(){
+  store.set('examData',JSON.stringify({data:Object.fromEntries(Object.entries(data).map(([l,m])=>[l,[...m]])),notes,schedule,meta,status:$('status').textContent}));
+}
+function restoreData(){
+  try{
+    const d=JSON.parse(store.get('examData')||'null');if(!d)return;
+    data=Object.fromEntries(Object.entries(d.data).map(([l,a])=>[l,new Map(a)]));
+    notes=d.notes;schedule=d.schedule;meta=d.meta;$('status').textContent=d.status;
+    render();setupCoverForm();
+  }catch(e){console.error(e);data={};notes=[];schedule=[];meta={}}
+}
+$('loginBox').onsubmit=async e=>{
+  e.preventDefault();
+  const ok=await sha256($('pw').value)===PASS_HASH;
+  $('pw').value='';$('pwErr').textContent=ok?'':'รหัสไม่ถูกต้อง';
+  if(ok)setUnlocked(true);
+};
+$('logout').onclick=()=>setUnlocked(false);
+$('clearData').onclick=()=>{
+  if(!confirm('ล้างข้อมูลห้องสอบที่เก็บในเครื่องนี้?'))return;
+  try{localStorage.removeItem('examData')}catch{}
+  location.reload();
+};
 logo=store.get('logo');
-$('navData').onclick=()=>showView(false);
-$('navCover').onclick=()=>showView(true);
+$('navCover').onclick=()=>showView(false);
+$('navAdmin').onclick=()=>showView(true);
+restoreData();showView(false);
 $('fSched').onchange=()=>{
   const s=schedule[$('fSched').value];if(!$('fSched').value||!s)return;
   $('fLevel').value=s.level;chips();
