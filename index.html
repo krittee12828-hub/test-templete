@@ -102,10 +102,13 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 @media print{#adminView,#noData{display:none!important}}
 #sharePw{font:inherit;flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 @media print{#unlockBox{display:none!important}}
+#siteLogo{float:left;width:66px;height:78px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;margin-right:14px}header div::after{content:"";display:block;clear:both}
+@media(max-width:700px){#siteLogo{width:48px;height:58px;margin-right:10px}}
 </style>
 </head>
 <body>
 <header><div>
+<img id="siteLogo" alt="ตราโรงเรียน">
 <h1>ระบบจัดการข้อมูลห้องสอบ</h1>
 <p>แปลงตารางห้องสอบจาก Word เป็น Excel และสร้างใบปะหน้าข้อสอบ PDF</p>
 <span class="pill">🔒 ประมวลผลในเครื่องของคุณ ไม่อัปโหลดเอกสาร</span>
@@ -129,8 +132,11 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 <div class="card" id="share">
   <b>📤 เผยแพร่ให้เครื่องอื่นใช้</b>
   <div class="hint" style="display:block">สร้างไฟล์ <b>data.json</b> แล้วอัปโหลดขึ้น GitHub ไว้โฟลเดอร์เดียวกับ index.html</div>
-  <div class="bar" style="margin:0"><input type="password" id="sharePw" placeholder="ตั้งรหัสข้อมูลสำหรับครู (แนะนำ 8 ตัวขึ้นไป)" autocomplete="new-password" aria-label="ตั้งรหัสข้อมูล">
-  <button type="button" id="share_btn">สร้างไฟล์ data.json</button></div>
+  <label for="sharePw" style="display:block;font-weight:600;margin-bottom:4px">รหัสข้อมูลสำหรับครู (แก้ไขได้)</label>
+  <div class="bar" style="margin:0"><input type="password" id="sharePw" placeholder="อย่างน้อย 8 ตัว" autocomplete="new-password">
+  <button type="button" id="pwShow">👁 แสดง</button><button type="button" id="pwRandom">🎲 สุ่มรหัส</button>
+  <button type="button" id="share_btn">บันทึกรหัสและสร้าง data.json</button></div>
+  <div class="hint" style="display:block;margin-top:8px">รหัสใหม่จะมีผลกับเครื่องครูหลังอัปโหลด data.json ไฟล์ใหม่ขึ้น GitHub แล้วเท่านั้น</div>
   <div id="shareMsg" role="status"></div>
 </div>
 <div id="dataView">
@@ -170,7 +176,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
     <label>ระดับชั้น *<select id="fLevel"></select></label>
     <label class="full">ห้องในระดับที่สอบ * (เช่น 1-14 หรือ 1,5,7,10)<input id="fRooms"><span class="chips" id="chips"></span></label>
     <label class="full">ชื่อโรงเรียน<input id="fSchool"></label>
-    <label class="full">ตราโรงเรียน (รูปภาพ เครื่องจะจำไว้)<input id="fLogo" type="file" accept="image/*"></label>
+    <label class="full">เปลี่ยนตราโรงเรียน (ไม่เลือกก็ได้ ระบบมีตราให้แล้ว)<input id="fLogo" type="file" accept="image/*"></label>
   </div>
   <div class="bar" style="margin:14px 0 0"><button id="make" type="button">สร้างใบปะหน้า</button><span id="coverErr" role="alert" style="color:#b00020"></span></div>
 </div>
@@ -382,6 +388,7 @@ $('dl').onclick=async()=>{
   finally{btn.disabled=false;btn.textContent='⬇ ดาวน์โหลด Excel'}
 };
 /* ---------- ใบปะหน้าข้อสอบ ---------- */
+const DEFAULT_LOGO='data:image/png;base64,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';
 let schedule=[],meta={},logo='',arrangers=[];
 const TH_MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -530,7 +537,7 @@ async function deriveKey(pw,salt){
 const localAt=()=>{try{return JSON.parse(store.get('examData')).at||0}catch{return 0}};
 function applyPublished(p){
   store.set('school',p.school||'');
-  if(p.logo){logo=p.logo;store.set('logo',logo)}
+  logo=p.logo||DEFAULT_LOGO;store.set('logo2',p.logo||'');
   data=Object.fromEntries(Object.entries(p.data).map(([l,a])=>[l,new Map(a)]));
   notes=p.notes;schedule=p.schedule;meta=p.meta;$('status').textContent=p.status;
   render();setupCoverForm();saveData(p.at);
@@ -539,7 +546,7 @@ async function openPublished(pw){
   const key=await deriveKey(pw,unb64(remote.salt));
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(remote.iv)},key,unb64(remote.ct));
   applyPublished(JSON.parse(new TextDecoder().decode(plain)));
-  store.set('dataPw',pw);remote=null;
+  store.set('dataPw',pw);$('sharePw').value=pw;remote=null;
 }
 async function loadPublished(){
   try{
@@ -560,10 +567,10 @@ async function loadPublished(){
 }
 async function publish(){
   const msg=$('shareMsg'),pw=$('sharePw').value;
-  if(pw&&pw.length<6){msg.textContent='รหัสข้อมูลควรยาวอย่างน้อย 6 ตัว';return}
+  if(pw&&pw.length<8){msg.textContent='รหัสข้อมูลต้องยาวอย่างน้อย 8 ตัว';return}
   if(!pw&&!confirm('ไม่ได้ตั้งรหัส: ใครก็ตามที่เปิดเว็บหรือ GitHub จะเห็นรายชื่อครูและข้อมูลห้องสอบได้ ต้องการสร้างไฟล์แบบไม่เข้ารหัสหรือไม่?'))return;
   saveData();
-  const payload={...JSON.parse(store.get('examData')||'null'),school:$('fSchool').value.trim(),logo};
+  const payload={...JSON.parse(store.get('examData')||'null'),school:$('fSchool').value.trim(),logo:store.get('logo2')};
   if(!payload.data){msg.textContent='สร้างไฟล์ไม่ได้: เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล';return}
   let file={at:payload.at,enc:false,payload};
   if(pw){
@@ -578,6 +585,14 @@ async function publish(){
   msg.textContent='✓ สร้าง data.json แล้ว อัปโหลดขึ้น GitHub คู่กับ index.html';
 }
 $('share_btn').onclick=publish;
+$('sharePw').value=store.get('dataPw');
+const showPw=v=>{$('sharePw').type=v?'text':'password';$('pwShow').textContent=v?'🙈 ซ่อน':'👁 แสดง'};
+$('pwShow').onclick=()=>showPw($('sharePw').type==='password');
+$('pwRandom').onclick=()=>{
+  const A='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(12));
+  $('sharePw').value=[0,4,8].map(i=>[...r.slice(i,i+4)].map(n=>A[n%A.length]).join('')).join('-');
+  showPw(true);
+};
 $('unlockBox').onsubmit=async e=>{
   e.preventDefault();$('dataPwErr').textContent='';
   try{await openPublished($('dataPw').value);$('dataPw').value='';showView(false)}
@@ -623,13 +638,15 @@ $('loginBox').onsubmit=async e=>{
   $('pw').value='';$('pwErr').textContent=ok?'':'รหัสไม่ถูกต้อง';
   if(ok)setUnlocked(true);
 };
-$('logout').onclick=()=>setUnlocked(false);
+$('logout').onclick=()=>{$('sharePw').type='password';$('pwShow').textContent='👁 แสดง';setUnlocked(false)};
 $('clearData').onclick=()=>{
   if(!confirm('ล้างข้อมูลห้องสอบที่เก็บในเครื่องนี้?'))return;
   try{localStorage.removeItem('examData');localStorage.removeItem('dataPw')}catch{}
   location.reload();
 };
-logo=store.get('logo');
+logo=store.get('logo2')||DEFAULT_LOGO;
+$('siteLogo').src=DEFAULT_LOGO;
+document.head.append(Object.assign(document.createElement('link'),{rel:'icon',href:DEFAULT_LOGO}));
 $('navCover').onclick=()=>showView(false);
 $('navAdmin').onclick=()=>showView(true);
 restoreData();showView(false);loadPublished();
@@ -649,7 +666,7 @@ $('fLogo').onchange=()=>{
   img.onload=()=>{
     const k=Math.min(1,300/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    logo=c.toDataURL('image/png');store.set('logo',logo);URL.revokeObjectURL(url);stale();
+    logo=c.toDataURL('image/png');store.set('logo2',logo);URL.revokeObjectURL(url);stale();
   };
   img.src=url;
 };
