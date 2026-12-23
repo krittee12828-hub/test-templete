@@ -100,6 +100,8 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 .login button{width:100%;background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}#pwErr{color:#b00020;margin-top:8px}
 .adminBar b{margin-right:auto;font-size:1.1rem}
 @media print{#adminView,#noData{display:none!important}}
+#sharePw{font:inherit;flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+@media print{#unlockBox{display:none!important}}
 </style>
 </head>
 <body>
@@ -124,6 +126,13 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
     <input id="file" type="file" accept=".docx" multiple hidden></label>
   <div id="status" role="status"></div><div id="err" role="alert"></div>
 </div>
+<div class="card" id="share">
+  <b>📤 เผยแพร่ให้เครื่องอื่นใช้</b>
+  <div class="hint" style="display:block">สร้างไฟล์ <b>data.json</b> แล้วอัปโหลดขึ้น GitHub ไว้โฟลเดอร์เดียวกับ index.html</div>
+  <div class="bar" style="margin:0"><input type="password" id="sharePw" placeholder="ตั้งรหัสข้อมูลสำหรับครู (แนะนำ 8 ตัวขึ้นไป)" autocomplete="new-password" aria-label="ตั้งรหัสข้อมูล">
+  <button type="button" id="share_btn">สร้างไฟล์ data.json</button></div>
+  <div id="shareMsg" role="status"></div>
+</div>
 <div id="dataView">
 <div class="stats" id="stats" hidden></div>
 <div class="card" id="warnBox" hidden><h2>ผลการตรวจไฟล์ต้นฉบับ</h2><div id="warn"></div></div>
@@ -140,6 +149,11 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 </div>
 </div>
 <div id="coverView">
+<form class="card login" id="unlockBox" hidden>
+  <h2>🔑 เปิดข้อมูลห้องสอบ</h2><p>ใส่รหัสข้อมูลที่ได้รับจากผู้ดูแล (ครั้งแรกครั้งเดียว)</p>
+  <input type="password" id="dataPw" aria-label="รหัสข้อมูล" placeholder="รหัสข้อมูล" required>
+  <button type="submit">เปิดข้อมูล</button><div id="dataPwErr" role="alert" style="color:#b00020"></div>
+</form>
 <div class="card" id="noData">ยังไม่มีข้อมูลห้องสอบในเครื่องนี้ ไปที่เมนู <b>จัดการระบบ</b> เพื่ออัปโหลดไฟล์ Word</div>
 <div class="card" id="coverForm">
   <div class="form">
@@ -165,7 +179,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
   <div id="sheets"></div>
 </div>
 </div>
-<footer>ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น</footer>
+<footer>ข้อมูลที่อัปโหลดเก็บไว้ในเบราว์เซอร์ของเครื่องนี้</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -505,6 +519,70 @@ function makeCovers(){
   $('coverResult').dataset.name=`ใบปะหน้า ม.${level} ${f.code} ${f.exam} ${f.term}-${f.year}`;
   $('coverResult').scrollIntoView({behavior:'smooth'});
 }
+// ---------- ข้อมูลที่เผยแพร่ (data.json) ----------
+let remote=null;
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const localAt=()=>{try{return JSON.parse(store.get('examData')).at||0}catch{return 0}};
+function applyPublished(p){
+  store.set('school',p.school||'');
+  if(p.logo){logo=p.logo;store.set('logo',logo)}
+  data=Object.fromEntries(Object.entries(p.data).map(([l,a])=>[l,new Map(a)]));
+  notes=p.notes;schedule=p.schedule;meta=p.meta;$('status').textContent=p.status;
+  render();setupCoverForm();saveData(p.at);
+}
+async function openPublished(pw){
+  const key=await deriveKey(pw,unb64(remote.salt));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(remote.iv)},key,unb64(remote.ct));
+  applyPublished(JSON.parse(new TextDecoder().decode(plain)));
+  store.set('dataPw',pw);remote=null;
+}
+async function loadPublished(){
+  try{
+    const res=await fetch('data.json',{cache:'no-store'});
+    if(!res.ok)return;
+    const file=await res.json();
+    if(Object.keys(data).length&&file.at<=localAt())return;
+    if(!file.enc)applyPublished(file.payload);
+    else{
+      remote=file;
+      const pw=store.get('dataPw');
+      if(pw)await openPublished(pw).catch(()=>{});
+      // ข้อมูลชุดใหม่ใช้รหัสอื่น: ให้กรอกรหัสใหม่
+      if(remote){data={};notes=[];schedule=[];meta={};render()}
+    }
+    showView(!$('adminView').hidden);
+  }catch(e){console.warn('โหลด data.json ไม่ได้',e)}
+}
+async function publish(){
+  const msg=$('shareMsg'),pw=$('sharePw').value;
+  if(pw&&pw.length<6){msg.textContent='รหัสข้อมูลควรยาวอย่างน้อย 6 ตัว';return}
+  if(!pw&&!confirm('ไม่ได้ตั้งรหัส: ใครก็ตามที่เปิดเว็บหรือ GitHub จะเห็นรายชื่อครูและข้อมูลห้องสอบได้ ต้องการสร้างไฟล์แบบไม่เข้ารหัสหรือไม่?'))return;
+  saveData();
+  const payload={...JSON.parse(store.get('examData')||'null'),school:$('fSchool').value.trim(),logo};
+  if(!payload.data){msg.textContent='สร้างไฟล์ไม่ได้: เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล';return}
+  let file={at:payload.at,enc:false,payload};
+  if(pw){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pw,salt),new TextEncoder().encode(JSON.stringify(payload)));
+    file={at:payload.at,enc:true,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))};
+    store.set('dataPw',pw);
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
+  a.download='data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  msg.textContent='✓ สร้าง data.json แล้ว อัปโหลดขึ้น GitHub คู่กับ index.html';
+}
+$('share_btn').onclick=publish;
+$('unlockBox').onsubmit=async e=>{
+  e.preventDefault();$('dataPwErr').textContent='';
+  try{await openPublished($('dataPw').value);$('dataPw').value='';showView(false)}
+  catch{$('dataPwErr').textContent='รหัสข้อมูลไม่ถูกต้อง'}
+};
 const PASS_HASH="50c0e403c79dfc1c80156ad71f56f097e2583719bfb52fec801b76b3387a536e";
 let unlocked=false;
 try{unlocked=sessionStorage.getItem('admin')==='1'}catch{}
@@ -517,7 +595,9 @@ function showView(admin){
   $('loginBox').hidden=unlocked;$('adminBody').hidden=!unlocked;
   $('navAdmin').classList.toggle('on',admin);$('navCover').classList.toggle('on',!admin);
   const has=Object.keys(data).length>0;
-  $('noData').hidden=has;$('coverForm').hidden=!has;
+  const locked=!!remote&&!has;
+  $('unlockBox').hidden=!locked;$('noData').hidden=has||locked;$('coverForm').hidden=!has;
+  $('share').hidden=!has;
   if(!has)stale();
 }
 function setUnlocked(v){
@@ -526,8 +606,8 @@ function setUnlocked(v){
   showView(true);
 }
 // จำข้อมูลห้องสอบไว้ในเบราว์เซอร์เครื่องนี้
-function saveData(){
-  store.set('examData',JSON.stringify({data:Object.fromEntries(Object.entries(data).map(([l,m])=>[l,[...m]])),notes,schedule,meta,status:$('status').textContent}));
+function saveData(at=Date.now()){
+  store.set('examData',JSON.stringify({at,data:Object.fromEntries(Object.entries(data).map(([l,m])=>[l,[...m]])),notes,schedule,meta,status:$('status').textContent}));
 }
 function restoreData(){
   try{
@@ -546,13 +626,13 @@ $('loginBox').onsubmit=async e=>{
 $('logout').onclick=()=>setUnlocked(false);
 $('clearData').onclick=()=>{
   if(!confirm('ล้างข้อมูลห้องสอบที่เก็บในเครื่องนี้?'))return;
-  try{localStorage.removeItem('examData')}catch{}
+  try{localStorage.removeItem('examData');localStorage.removeItem('dataPw')}catch{}
   location.reload();
 };
 logo=store.get('logo');
 $('navCover').onclick=()=>showView(false);
 $('navAdmin').onclick=()=>showView(true);
-restoreData();showView(false);
+restoreData();showView(false);loadPublished();
 $('fSched').onchange=()=>{
   const s=schedule[$('fSched').value];if(!$('fSched').value||!s)return;
   $('fLevel').value=s.level;chips();
