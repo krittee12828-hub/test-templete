@@ -175,8 +175,6 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
     <label>รหัสวิชา *<input id="fCode"></label>
     <label>ระดับชั้น *<select id="fLevel"></select></label>
     <label class="full">ห้องในระดับที่สอบ * (เช่น 1-14 หรือ 1,5,7,10)<input id="fRooms"><span class="chips" id="chips"></span></label>
-    <label class="full">ชื่อโรงเรียน<input id="fSchool"></label>
-    <label class="full">เปลี่ยนตราโรงเรียน (ไม่เลือกก็ได้ ระบบมีตราให้แล้ว)<input id="fLogo" type="file" accept="image/*"></label>
   </div>
   <div class="bar" style="margin:14px 0 0"><button id="make" type="button">สร้างใบปะหน้า</button><span id="coverErr" role="alert" style="color:#b00020"></span></div>
 </div>
@@ -406,6 +404,7 @@ function addArranger(){
   arrangers=[...new Set([...arrangers,...names])];
   $('fArr').value='';showArrangers();stale();
 }
+const schoolName=()=>meta.school||'โรงเรียนพรหมานุสรณ์จังหวัดเพชรบุรี';
 function parseRooms(text){
   const out=new Set();
   for(const part of thaiNum(text).split(',').map(s=>s.trim()).filter(Boolean)){
@@ -460,7 +459,6 @@ function setupCoverForm(){
   if(meta.year)$('fYear').value=meta.year;
   if(meta.term)$('fTerm').value=meta.term;
   if(meta.exam)$('fExam').value=meta.exam;
-  $('fSchool').value=store.get('school')||meta.school||'';
   arrangers=[];showArrangers();
   chips();
 }
@@ -509,8 +507,7 @@ function makeCovers(){
   if(need.length){$('coverErr').textContent='กรุณากรอก: '+need.join(', ');return}
   if(!rooms||!rooms.size){$('coverErr').textContent='รูปแบบห้องไม่ถูกต้อง เช่น 1-14 หรือ 1,5,7,10';return}
   const f={level,year:v('fYear'),term:v('fTerm'),exam:v('fExam'),subject:v('fSubject'),code:v('fCode'),
-    date:thaiDate(v('fDate')),arranger:arrangers.join(', '),school:v('fSchool')};
-  store.set('school',f.school);
+    date:thaiDate(v('fDate')),arranger:arrangers.join(', '),school:schoolName()};
   const found=new Set(),list=[];
   for(const {row} of [...data[level].values()].sort((a,b)=>a.row[0]-b.row[0])){
     const classes=[2,5].map(i=>row.slice(i,i+3)).filter(([k])=>k!==''&&rooms.has(Number(k)));
@@ -536,8 +533,7 @@ async function deriveKey(pw,salt){
 }
 const localAt=()=>{try{return JSON.parse(store.get('examData')).at||0}catch{return 0}};
 function applyPublished(p){
-  store.set('school',p.school||'');
-  logo=p.logo||DEFAULT_LOGO;store.set('logo2',p.logo||'');
+    
   data=Object.fromEntries(Object.entries(p.data).map(([l,a])=>[l,new Map(a)]));
   notes=p.notes;schedule=p.schedule;meta=p.meta;$('status').textContent=p.status;
   render();setupCoverForm();saveData(p.at);
@@ -570,7 +566,7 @@ async function publish(){
   if(pw&&pw.length<8){msg.textContent='รหัสข้อมูลต้องยาวอย่างน้อย 8 ตัว';return}
   if(!pw&&!confirm('ไม่ได้ตั้งรหัส: ใครก็ตามที่เปิดเว็บหรือ GitHub จะเห็นรายชื่อครูและข้อมูลห้องสอบได้ ต้องการสร้างไฟล์แบบไม่เข้ารหัสหรือไม่?'))return;
   saveData();
-  const payload={...JSON.parse(store.get('examData')||'null'),school:$('fSchool').value.trim(),logo:store.get('logo2')};
+  const payload={...JSON.parse(store.get('examData')||'null'),school:schoolName()};
   if(!payload.data){msg.textContent='สร้างไฟล์ไม่ได้: เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล';return}
   let file={at:payload.at,enc:false,payload};
   if(pw){
@@ -644,7 +640,7 @@ $('clearData').onclick=()=>{
   try{localStorage.removeItem('examData');localStorage.removeItem('dataPw')}catch{}
   location.reload();
 };
-logo=store.get('logo2')||DEFAULT_LOGO;
+logo=DEFAULT_LOGO;
 $('siteLogo').src=DEFAULT_LOGO;
 document.head.append(Object.assign(document.createElement('link'),{rel:'icon',href:DEFAULT_LOGO}));
 $('navCover').onclick=()=>showView(false);
@@ -660,16 +656,6 @@ $('addArr').onclick=()=>{addArranger();$('fArr').focus()};
 $('fArr').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addArranger()}};
 $('fLevel').onchange=()=>{chips();stale()};
 $('coverForm').addEventListener('input',stale);
-$('fLogo').onchange=()=>{
-  const file=$('fLogo').files[0];if(!file)return;
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-    const k=Math.min(1,300/Math.max(img.width,img.height)),c=document.createElement('canvas');
-    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    logo=c.toDataURL('image/png');store.set('logo2',logo);URL.revokeObjectURL(url);stale();
-  };
-  img.src=url;
-};
 $('make').onclick=makeCovers;
 $('print').onclick=async()=>{await document.fonts.ready;window.print()};
 let oldTitle='';
