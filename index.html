@@ -45,21 +45,73 @@ td[contenteditable]:focus{background:var(--edit);color:#172033;outline:2px solid
 footer{text-align:center;color:var(--mute);font-size:.85rem}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}#dl{margin-left:0;width:100%}.card{padding:12px}}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--ink:#e8eaf6;--mute:#9aa3c0;--line:#2b3150;--soft:#252a4a;--ok:#12855c;--warn:#ffca6b;--warnbg:#3a2d10}.stat b{color:#a5b4fc}#status,#warn p{color:#5ee0a8}#err{color:#ff8a9a}}
+.nav{display:flex;gap:8px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.nav button{flex:1;border:0;font-weight:700}.nav button.on{background:var(--pri);color:#fff}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem;min-width:0}
+.form .full{grid-column:1/-1}
+.form input,.form select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:2px 12px;font-size:.88rem}
+#make,#print{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+#coverInfo{color:var(--mute)}
+#sheets{overflow:auto;max-height:80vh;background:#8a90a0;border-radius:12px;padding:12px}
+.sheet{width:210mm;height:296.5mm;margin:0 auto 12px;background:#fff;color:#000;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.sheet::after{content:"";position:absolute;left:105mm;top:0;bottom:0;border-left:1px dashed #999}
+.slot{padding:7mm 6mm;min-width:0}
+.cover{height:100%;border:.45mm solid #000;display:flex;flex-direction:column;font-size:9.3pt;line-height:5.5mm;color:#000;overflow:hidden}
+.cover section{border-bottom:.45mm solid #000;padding:0 3mm;flex:none}
+.cover b{font-weight:700;white-space:nowrap}
+.cover .head{display:flex;align-items:center;height:18.6mm;padding-top:2.4mm;margin:0 0 0 2.4mm;font-weight:700;font-size:11.4pt;white-space:nowrap}
+.cover .head .logo{width:13mm;height:15.6mm;margin-right:6mm;flex:none}.cover .head img{width:100%;height:100%;object-fit:contain}
+.cover .g{display:grid;align-items:start}
+.cover .g3{grid-template-columns:43.5mm 30.3mm 1fr}
+.cover .gc{grid-template-columns:8.7mm 17.4mm 13.1mm 21.7mm 14.5mm 5.4mm 1fr;white-space:nowrap}
+.cover .lv{display:grid;grid-template-columns:17.4mm 1fr}
+.cover .ar{display:grid;grid-template-columns:39.2mm 1fr}.cover .ar span{min-width:0;overflow-wrap:anywhere}
+.cover .s1{padding-bottom:2.3mm}.cover .s2{padding-top:3.3mm;padding-bottom:2.7mm}
+.cover .fill{display:grid;grid-template-columns:37.6mm 1fr auto}
+.cover i{font-style:normal}
+.cover .dots{display:block;height:5.5mm;min-width:0;overflow:hidden;white-space:nowrap;font-weight:400}
+.cover .dots::before{content:"............................................................................................................................................................................................................................"}
+.cover .s3{height:42.8mm;padding-top:3mm}.cover .s3 h3{font-size:inherit;margin:0;line-height:5.5mm}
+.cover .sign{display:grid;grid-template-columns:27.7mm minmax(0,1fr);margin-top:4.8mm}.cover .sign+.sign{margin-top:5.6mm}
+.cover .three .sign{margin-top:1.5mm}.cover .s3 .sign>div{margin-right:10mm}
+.cover .sign>div{text-align:center;line-height:5.2mm;min-width:0}
+.cover .line{display:flex}.cover .line .dots{flex:1;height:5.2mm}
+.cover .s4{height:34.3mm;padding-top:7.5mm}
+.cover .paper{display:grid;grid-template-columns:36.4mm 1fr auto}
+.cover .staple{display:grid;grid-template-columns:36.4mm minmax(0,1fr);margin-top:5.3mm}.cover .staple>b{padding-top:1.4mm}
+.cover .staple .line+.line{margin-top:2.6mm}
+.cover .boxes{display:grid;grid-template-columns:repeat(6,12.3mm);grid-auto-rows:5.9mm;gap:3.9mm 2.3mm;padding:4mm 0 0 3.8mm}
+.cover .boxes i{border:.35mm solid #000}
+.form .arr{grid-column:span 2;display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem;min-width:0}
+.arrIn{display:flex;gap:8px}.arrIn button{white-space:nowrap}
+@media(max-width:700px){.form .arr{grid-column:auto}.form{grid-template-columns:1fr}.sheet{zoom:.4}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{background:#fff}header,footer,.nav,main>.card,#dataView,#coverForm,#coverBar{display:none!important}
+ main,#coverView,#coverResult{margin:0!important;padding:0!important;max-width:none;border:0;box-shadow:none;background:none}
+ #sheets{max-height:none;overflow:visible;padding:0;background:none;border-radius:0}
+ .sheet{margin:0;zoom:1;break-after:page}.sheet:last-child{break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
 <header><div>
 <h1>ระบบจัดการข้อมูลห้องสอบ</h1>
-<p>แปลงตารางห้องสอบจาก Word เป็นแม่แบบ Excel แยกชั้น ม.1–ม.6</p>
+<p>แปลงตารางห้องสอบจาก Word เป็น Excel และสร้างใบปะหน้าข้อสอบ PDF</p>
 <span class="pill">🔒 ประมวลผลในเครื่องของคุณ ไม่อัปโหลดเอกสาร</span>
 </div></header>
 <main>
+<nav class="nav"><button type="button" id="navData" class="on">📊 ข้อมูลห้องสอบ</button><button type="button" id="navCover">📝 ใบปะหน้าข้อสอบ</button></nav>
 <div class="card">
   <label id="drop" tabindex="0"><span class="ic">📄</span><span><b>ลากไฟล์ Word มาวาง หรือคลิกเพื่อเลือก</b>
     <small>รองรับ .docx เลือกได้หลายไฟล์ → ตรวจสอบข้อมูล → ดาวน์โหลด Excel</small></span>
     <input id="file" type="file" accept=".docx" multiple hidden></label>
   <div id="status" role="status"></div><div id="err" role="alert"></div>
 </div>
+<div id="dataView">
 <div class="stats" id="stats" hidden></div>
 <div class="card" id="warnBox" hidden><h2>ผลการตรวจไฟล์ต้นฉบับ</h2><div id="warn"></div></div>
 <div class="card" id="result" hidden>
@@ -70,6 +122,32 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
   <div class="hint"><label><input type="checkbox" id="fill" checked> ใส่ชื่อกรรมการจ่าย-เก็บให้ครบทุกห้องในกลุ่ม</label>
     <span id="count"></span><span>คลิกที่ช่องเพื่อแก้ไข</span></div>
   <div class="wrap"><table id="grid"></table></div>
+</div>
+</div>
+<div id="coverView" hidden>
+<div class="card" id="coverForm">
+  <div class="form">
+    <label class="full">เลือกจากตารางสอบใน Word (กรอกข้อมูลให้อัตโนมัติ)<select id="fSched"></select></label>
+    <label>ปีการศึกษา *<input id="fYear" inputmode="numeric"></label>
+    <label>ภาคเรียน *<select id="fTerm"><option>1</option><option>2</option></select></label>
+    <label>การสอบ *<select id="fExam"><option>กลางภาค</option><option>ปลายภาค</option></select></label>
+    <label>วันที่สอบ<input id="fDate" type="date"></label>
+    <div class="arr"><label for="fArr">กรรมการจัดทำข้อสอบ (พิมพ์ชื่อแล้วกด Enter หรือปุ่มเพิ่ม)</label>
+      <div class="arrIn"><input id="fArr" placeholder="เช่น ครูกฤตธี" autocomplete="off"><button id="addArr" type="button">＋ เพิ่ม</button></div>
+      <span class="chips" id="arrList"></span></div>
+    <label>รายวิชา *<input id="fSubject"></label>
+    <label>รหัสวิชา *<input id="fCode"></label>
+    <label>ระดับชั้น *<select id="fLevel"></select></label>
+    <label class="full">ห้องในระดับที่สอบ * (เช่น 1-14 หรือ 1,5,7,10)<input id="fRooms"><span class="chips" id="chips"></span></label>
+    <label class="full">ชื่อโรงเรียน<input id="fSchool"></label>
+    <label class="full">ตราโรงเรียน (รูปภาพ เครื่องจะจำไว้)<input id="fLogo" type="file" accept="image/*"></label>
+  </div>
+  <div class="bar" style="margin:14px 0 0"><button id="make" type="button">สร้างใบปะหน้า</button><span id="coverErr" role="alert" style="color:#b00020"></span></div>
+</div>
+<div class="card" id="coverResult" hidden>
+  <div class="bar" id="coverBar"><button id="print" type="button">🖨 บันทึกเป็น PDF / พิมพ์</button><span id="coverInfo"></span></div>
+  <div id="sheets"></div>
+</div>
 </div>
 <footer>หากแก้ไขในตาราง ให้ดาวน์โหลด Excel ก่อนปิดหน้านี้</footer>
 </main>
@@ -221,17 +299,19 @@ function jump(note){
 }
 async function handle(files){
   if(!files.length)return;
-  data={};notes=[];$('err').textContent='';$('q').value='';$('status').textContent='กำลังอ่านไฟล์…';const done=[];
+  data={};notes=[];schedule=[];meta={};$('err').textContent='';$('q').value='';$('status').textContent='กำลังอ่านไฟล์…';const done=[];
   for(const f of files){
     try{
       const zip=await JSZip.loadAsync(await f.arrayBuffer());
-      const n=parseDocument(await zip.file('word/document.xml').async('string'),f.name);
+      const xml=await zip.file('word/document.xml').async('string');
+      const n=parseDocument(xml,f.name);
+      parseSchedule(new DOMParser().parseFromString(xml,'application/xml'));
       if(n)done.push(`${f.name} (${n} ตาราง)`);
       else $('err').textContent+=`ไม่พบตารางห้องสอบใน ${f.name} `;
     }catch(e){console.error(e);$('err').textContent+=`อ่านไฟล์ ${f.name} ไม่ได้ (รองรับเฉพาะ .docx) `}
   }
   $('status').textContent=done.length?'✓ อ่านแล้ว: '+done.join(', '):'';
-  applyFill();checkGaps();render();
+  applyFill();checkGaps();render();setupCoverForm();if(!Object.keys(data).length)showView(false);
 }
 function applyFill(){
   for(const m of Object.values(data))for(const r of m.values())
@@ -271,6 +351,178 @@ $('dl').onclick=async()=>{
   }catch(e){console.error(e);$('err').textContent='สร้างไฟล์ Excel ไม่สำเร็จ: '+e.message}
   finally{btn.disabled=false;btn.textContent='⬇ ดาวน์โหลด Excel'}
 };
+/* ---------- ใบปะหน้าข้อสอบ ---------- */
+let schedule=[],meta={},logo='',arrangers=[];
+const TH_MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function showArrangers(){
+  $('arrList').replaceChildren(...arrangers.map((n,i)=>{
+    const b=Object.assign(document.createElement('button'),{type:'button',textContent:n+'  ✕',title:'ลบ '+n});
+    b.onclick=()=>{arrangers.splice(i,1);showArrangers();stale()};return b}));
+}
+// เพิ่มชื่อที่พิมพ์ (คั่นหลายชื่อด้วย , ได้)
+function addArranger(){
+  const names=$('fArr').value.split(',').map(clean).filter(Boolean);
+  if(!names.length)return;
+  arrangers=[...new Set([...arrangers,...names])];
+  $('fArr').value='';showArrangers();stale();
+}
+function parseRooms(text){
+  const out=new Set();
+  for(const part of thaiNum(text).split(',').map(s=>s.trim()).filter(Boolean)){
+    const m=part.match(/^(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?$/);
+    if(!m)return null;
+    for(let i=Number(m[1]);i<=Number(m[2]||m[1]);i++)out.add(i);
+  }
+  return out;
+}
+// อ่านหัวเอกสารและตารางวันเวลาสอบ
+function parseSchedule(doc){
+  const all=[...doc.getElementsByTagNameNS(W,'p')].map(p=>clean(thaiNum([...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join(''))));
+  const title=all.find(t=>/ปีการศึกษา/.test(t))||'';
+  const year=title.match(/ปีการศึกษา\s*(\d{4})/),term=title.match(/ภาคเรียนที่\s*(\d)/),exam=title.match(/กลางภาค|ปลายภาค/);
+  if(year)meta.year=year[1];if(term)meta.term=term[1];if(exam)meta.exam=exam[0];
+  const school=all.find(t=>/^โรงเรียน/.test(t));if(school)meta.school=school;
+  for(const tbl of doc.getElementsByTagNameNS(W,'tbl')){
+    const rows=readRows(tbl);
+    if(rows.length<3||!(rows[0][0]&&rows[0][0].v.join('').trim()==='วัน'))continue;
+    const levels=Object.entries(rows[0]).map(([c,x])=>[Number(c),thaiNum(x.v.join('').replace(/\s/g,'')).match(/^ม\.([1-6])$/)]).filter(x=>x[1]);
+    let date='';
+    for(const r of rows.slice(2)){
+      const get=c=>thaiNum(((r[c]&&r[c].v)||[]).join(' ')).trim();
+      const first=get(0);
+      if(/^วัน/.test(first)){date=first;continue}
+      for(const [c,m] of levels){
+        const code=get(c),name=get(c+1),rooms=get(c+2).replace(/\s/g,'');
+        if(code&&name)schedule.push({level:Number(m[1]),date,time:first,code,name,rooms});
+      }
+    }
+  }
+}
+function isoDate(t){
+  const m=t.match(/(\d{1,2})\s*([ก-๙]+)\s*(?:พ\.ศ\.)?\s*(\d{4})/);
+  if(!m)return '';
+  const i=TH_MONTH.indexOf(m[2]);
+  return i<0?'':`${m[3]-543}-${String(i+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+}
+function thaiDate(iso){
+  if(!iso)return '';
+  const [y,m,d]=iso.split('-').map(Number);
+  return `${d} ${TH_MONTH[m-1]} ${y+543}`;
+}
+function setupCoverForm(){
+  const levels=Object.keys(data).map(Number).sort((a,b)=>a-b);
+  $('coverResult').hidden=true;$('sheets').replaceChildren();$('coverErr').textContent='';
+  for(const id of ['fSubject','fCode','fDate','fRooms','fArr'])$(id).value='';
+  $('fLevel').replaceChildren(...levels.map(l=>new Option('ม.'+l,l)));
+  $('fSched').replaceChildren(new Option(schedule.length?'— เลือกวิชา หรือกรอกเอง —':'ไม่พบตารางสอบ กรุณากรอกเอง',''),
+    ...schedule.map((s,i)=>[s,i]).filter(([s])=>data[s.level]).sort((a,b)=>a[0].level-b[0].level)
+      .map(([s,i])=>new Option(`ม.${s.level} · ${s.date.replace(/\s*พ\.ศ\.\s*\d+/,'')} ${s.time} · ${s.code} ${s.name} (ห้อง ${s.rooms})`,i)));
+  if(meta.year)$('fYear').value=meta.year;
+  if(meta.term)$('fTerm').value=meta.term;
+  if(meta.exam)$('fExam').value=meta.exam;
+  $('fSchool').value=store.get('school')||meta.school||'';
+  arrangers=[];showArrangers();
+  chips();
+}
+function chips(){
+  const l=Number($('fLevel').value);
+  const presets=l<=3?['1-10','1,5,7,10','2,3,4,6,8,9']:['1-14','1-4','5-11','5-14','13-14'];
+  const list=[...new Set([...schedule.filter(s=>s.level===l).map(s=>s.rooms),...presets])];
+  $('chips').replaceChildren(...list.map(t=>{
+    const b=Object.assign(document.createElement('button'),{type:'button',textContent:'ห้อง '+t});
+    b.onclick=e=>{e.preventDefault();$('fRooms').value=t;stale()};return b}));
+}
+const stale=()=>{$('coverResult').hidden=true;$('sheets').replaceChildren()};
+
+function coverHtml(row,classes,f){
+  const cls=classes.map(([k,a,b])=>`<div class="g gc"><b>ชั้น</b><span>ม.${f.level}/${esc(k)}</span><b>เลขที่</b><span>${esc(a)} ถึง ${esc(b)}</span><b>จำนวน</b><span>${b-a+1>0?b-a+1:''}</span><span>ชุด</span></div>`).join('');
+  const fill=t=>`<div class="fill"><b>${t}</b><i class="dots"></i><span>คน</span></div>`;
+  const proctors=row.slice(8,11).filter(Boolean);
+  while(proctors.length<2)proctors.push('');
+  return `<div class="cover">
+  <div class="head"><span class="logo">${logo?`<img src="${logo}" alt="">`:''}</span><span>${esc(f.school)}</span></div>
+  <section class="s1">
+    <div class="g g3"><div class="lv"><b>ห้องสอบที่</b><span>${esc(row[0])}</span></div><span><b>สถานที่สอบ</b> ${esc(row[1])}</span><span><b>ชั้น</b>&nbsp; ม.${f.level}</span></div>
+    <div class="g g3"><span><b>การสอบ</b>&nbsp; ${f.exam}</span><span><b>ภาคเรียนที่</b>&nbsp; ${f.term}</span></div>
+    <div class="g g3"><span><b>วิชา</b>&nbsp; ${esc(f.subject)}</span><span style="grid-column:span 2"><b>รหัสวิชา</b>&nbsp; ${esc(f.code)}</span></div>
+    <div class="lv" style="grid-template-columns:17.4mm 1fr"><b>สอบวันที่</b><span>${esc(f.date)}</span></div>
+    ${cls}
+    <div class="ar"><b>ลงชื่อกรรมการจัดข้อสอบ</b><span>${esc(f.arranger)}</span></div>
+  </section>
+  <section class="s2"><b>จำนวนกระดาษคำตอบ</b>${cls}
+    ${fill('ผู้เข้าสอบจำนวนเต็ม')}${fill('จำนวนผู้เข้าสอบ')}${fill('จำนวนผู้ขาดสอบ')}${fill('ผู้ขาดสอบเลขที่/ห้อง')}
+  </section>
+  <section class="s3${proctors.length>2?' three':''}"><h3>ลงชื่อกรรมการคุมสอบ</h3>${proctors.map((n,i)=>`<div class="sign"><b>คนที่ ${i+1}</b><div><div class="line">ลงชื่อ<i class="dots"></i></div>(${n?esc(n):'........................................'})</div></div>`).join('')}</section>
+  <section class="s4">
+    <div class="paper"><b>จำนวนกระดาษคำตอบ</b><i class="dots"></i><span>&nbsp;ชุด</span></div>
+    <div class="staple"><b>กรรมการเย็บข้อสอบ</b><div><div class="line">ลงชื่อ<i class="dots"></i></div><div class="line">(<i class="dots"></i>)</div></div></div>
+  </section>
+  <div class="boxes">${'<i></i>'.repeat(36)}</div>
+</div>`;
+}
+function makeCovers(){
+  addArranger();
+  const v=id=>$(id).value.trim();
+  const level=Number(v('fLevel')),rooms=parseRooms(v('fRooms'));
+  const need=[['fYear','ปีการศึกษา'],['fSubject','รายวิชา'],['fCode','รหัสวิชา'],['fRooms','ห้องในระดับที่สอบ']].filter(([id])=>!v(id)).map(x=>x[1]);
+  $('coverErr').textContent='';stale();
+  if(need.length){$('coverErr').textContent='กรุณากรอก: '+need.join(', ');return}
+  if(!rooms||!rooms.size){$('coverErr').textContent='รูปแบบห้องไม่ถูกต้อง เช่น 1-14 หรือ 1,5,7,10';return}
+  const f={level,year:v('fYear'),term:v('fTerm'),exam:v('fExam'),subject:v('fSubject'),code:v('fCode'),
+    date:thaiDate(v('fDate')),arranger:arrangers.join(', '),school:v('fSchool')};
+  store.set('school',f.school);
+  const found=new Set(),list=[];
+  for(const {row} of [...data[level].values()].sort((a,b)=>a.row[0]-b.row[0])){
+    const classes=[2,5].map(i=>row.slice(i,i+3)).filter(([k])=>k!==''&&rooms.has(Number(k)));
+    if(classes.length){classes.forEach(c=>found.add(Number(c[0])));list.push(coverHtml(row,classes,f))}
+  }
+  if(!list.length){$('coverErr').textContent=`ไม่พบห้องสอบของ ม.${level} ห้องที่เลือก`;return}
+  // ตัดครึ่งแนวตั้งแล้วซ้อนกอง: ซ้ายคือครึ่งแรก ขวาคือครึ่งหลัง
+  const half=Math.ceil(list.length/2);
+  $('sheets').innerHTML=Array.from({length:half},(_,i)=>`<div class="sheet"><div class="slot">${list[i]}</div><div class="slot">${list[half+i]||''}</div></div>`).join('');
+  const missing=[...rooms].filter(k=>!found.has(k));
+  $('coverInfo').textContent=`${list.length} ใบ · ${half} หน้า A4`+(missing.length?` · ⚠️ ไม่พบห้อง ${missing.join(', ')}`:'');
+  $('coverResult').hidden=false;
+  $('coverResult').dataset.name=`ใบปะหน้า ม.${level} ${f.code} ${f.exam} ${f.term}-${f.year}`;
+  $('coverResult').scrollIntoView({behavior:'smooth'});
+}
+function showView(cover){
+  if(cover&&!Object.keys(data).length){$('err').textContent='กรุณาเลือกไฟล์ Word ก่อนสร้างใบปะหน้า';return}
+  $('err').textContent='';
+  $('dataView').hidden=cover;$('coverView').hidden=!cover;
+  $('navData').classList.toggle('on',!cover);$('navCover').classList.toggle('on',cover);
+}
+logo=store.get('logo');
+$('navData').onclick=()=>showView(false);
+$('navCover').onclick=()=>showView(true);
+$('fSched').onchange=()=>{
+  const s=schedule[$('fSched').value];if(!$('fSched').value||!s)return;
+  $('fLevel').value=s.level;chips();
+  $('fSubject').value=s.name;$('fCode').value=s.code;$('fRooms').value=s.rooms;
+  $('fDate').value=isoDate(s.date);stale();
+};
+$('addArr').onclick=()=>{addArranger();$('fArr').focus()};
+$('fArr').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addArranger()}};
+$('fLevel').onchange=()=>{chips();stale()};
+$('coverForm').addEventListener('input',stale);
+$('fLogo').onchange=()=>{
+  const file=$('fLogo').files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const k=Math.min(1,300/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    logo=c.toDataURL('image/png');store.set('logo',logo);URL.revokeObjectURL(url);stale();
+  };
+  img.src=url;
+};
+$('make').onclick=makeCovers;
+$('print').onclick=async()=>{await document.fonts.ready;window.print()};
+let oldTitle='';
+addEventListener('beforeprint',()=>{if(!$('coverResult').hidden){oldTitle=document.title;document.title=$('coverResult').dataset.name}});
+addEventListener('afterprint',()=>{if(oldTitle){document.title=oldTitle;oldTitle=''}});
 </script>
 </body>
 </html>
